@@ -20,6 +20,15 @@
 
 ## Catatan
 
+### Navigasi kembali dari Mode TV — 6 November 2026
+- [x] Layar TV IT/NOC dan Lab CBT memiliki tombol **Dashboard** serta **Halaman utama** di samping tab TV.
+  Tombol tetap terlihat di luar area gulir tab; pada ponsel keduanya tampil dalam baris tersendiri.
+- [x] Tautan Dashboard mengikuti autentikasi panel yang sudah ada; Halaman utama menuju beranda publik.
+  Tombol Dashboard lama di footer IT dipindahkan ke bagian atas agar mudah ditemukan.
+- Verifikasi: **547 test lulus (3069 assertions)**, Pint, TypeScript, dan build bersih. Di browser, tombol
+  Halaman utama membuka beranda dan Dashboard menuju login untuk pengunjung tanpa sesi. Kedua tombol tetap
+  terlihat pada lebar 360 px dengan tinggi 44 px; tampilan desktop diperiksa tanpa menambah tinggi baris tab.
+
 ### Dua CBT Center — 6 November 2026
 - [x] Lab disesuaikan dengan kondisi nyata: CBT Center Poltekkes Kemenkes Manado Kampus Malalayang (`LAB-1`) dan Kampus
   Perkamil (`LAB-2`). Seeder dan SPEC §16 ikut diubah; `LAB-3` di produksi dinonaktifkan.

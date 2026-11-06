@@ -3,6 +3,17 @@
 Catatan keputusan yang tidak diatur langsung oleh `docs/SPEC.md`. Tambahkan entri baru di bawah
 fase terkait.
 
+## Navigasi kembali dari Mode TV (6 November 2026)
+
+- Tombol **Dashboard** dan **Halaman utama** berada di toolbar tab pada kedua renderer TV (Blade dan React),
+  di luar area gulir horizontal pilihan layar. Desktop memakai satu baris; ponsel menaruh tautan keluar pada
+  baris berikutnya, dengan target sentuh minimal 44 px dan indikator fokus keyboard.
+- Tautan memakai navigasi dokumen biasa agar perpindahan React/Filament konsisten. Dashboard menuju panel
+  dengan aturan autentikasi yang sudah ada; beranda tetap publik. Tidak mengubah hak akses atau data layar TV.
+- Pekerjaan memakai basis perubahan Claude Code sampai commit `c321195`, termasuk alias dua CBT Center
+  dan tata letak layar yang dipadatkan. Tidak mengulangi perubahan monitor aplikasi atau riwayat tiket yang
+  sudah tersimpan pada commit `d35b279` dan `ab10fa3`.
+
 ## Riwayat penanganan tiket & aplikasi kampus (5 November 2026)
 
 - Atas permintaan pengguna, rencana/tindakan/perkembangan menjadi entri tersendiri yang hanya ditambahkan,

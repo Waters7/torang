@@ -54,7 +54,7 @@
     </header>
 
     <div class="min-w-0 border-b border-white/10 px-6 lg:px-12">
-        <x-tv-mode-tabs :tabs="$tvTabs" />
+        <x-tv-mode-tabs :tabs="$tvTabs" :dashboard-url="$dashboardUrl" />
     </div>
 
     <main class="min-w-0 flex-1 px-6 pb-6 lg:px-12">
@@ -244,9 +244,6 @@
                 x-on:click="document.fullscreenElement ? document.exitFullscreen() : $refs.screen.requestFullscreen()">
                 Layar penuh
             </button>
-            <a href="{{ $dashboardUrl }}" class="inline-flex min-h-11 items-center rounded-xl border border-white/15 px-3 py-2 text-xs text-white/75 hover:border-[#70DBCD] hover:text-white">
-                Dashboard
-            </a>
         </div>
     </footer>
 </div>

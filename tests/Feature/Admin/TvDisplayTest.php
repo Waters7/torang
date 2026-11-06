@@ -22,6 +22,10 @@ it('tampil layar penuh tanpa menu panel', function () {
         ->assertOk()
         ->assertSee('Pusat operasi IT')
         ->assertSee('Jaringan per jurusan')
+        ->assertSee('aria-label="Keluar mode TV"', false)
+        ->assertSee('href="'.route('filament.admin.pages.dashboard').'"', false)
+        ->assertSee('href="'.route('home').'"', false)
+        ->assertSee('Halaman utama')
         ->assertDontSee('fi-sidebar-nav', false);
 });
 
