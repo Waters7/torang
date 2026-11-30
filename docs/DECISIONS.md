@@ -756,3 +756,10 @@ fase terkait.
   Tanpa alias, `Lab::displayName()` memakai nama resmi. Layar TV menampilkan nama resmi sebagai keterangan di bawah alias.
 - Layar TV lab dirancang muat tanpa digulir pada 1920×1080 dan 1366×768: ukuran nama kegiatan mengikuti tinggi layar dan
   dibatasi 3 baris, daftar menampilkan 3 sesi berikutnya dan 2 sesi selesai, sisanya ditulis "+N lainnya" di judul daftar.
+
+## Tambahan — Lapor gangguan di header publik (30 November 2026)
+
+- Atas permintaan pengguna, header publik mendapat tombol **Lapor Gangguan** di luar daftar SPEC §9.2, dan beranda mendapat
+  kotak jalur cepat di bawah banner yang tidak ikut berputar.
+- Tiga tombol header (Lapor Gangguan, Ajukan Pemakaian, Masuk Petugas) bersama menu tidak muat satu baris di bawah 1280 px,
+  sehingga header lengkap kini mulai `xl` (sebelumnya `lg`). Di bawahnya: logo, tombol Lapor, dan tombol menu.

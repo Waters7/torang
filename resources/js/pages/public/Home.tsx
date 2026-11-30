@@ -21,7 +21,7 @@ import type {
     PublicWifiNetwork,
     WeekSchedule,
 } from '@/types/public';
-import { ArrowRightIcon, ClockIcon, MegaphoneIcon } from '@heroicons/react/24/outline';
+import { ArrowRightIcon, ClockIcon, ExclamationTriangleIcon, MegaphoneIcon } from '@heroicons/react/24/outline';
 import { Head, Link, usePage, usePoll } from '@inertiajs/react';
 
 interface Props {
@@ -92,6 +92,39 @@ export default function Home({ summary, labsNow, week, dutyWeek, networks, apps,
                         </div>
                     </div>
                     <HomeBanner announcements={announcements} summary={summary} />
+
+                    {/* Jalur cepat lapor gangguan: selalu tampil tepat di bawah banner, tidak ikut berputar. */}
+                    <section
+                        aria-labelledby="judul-bantuan"
+                        className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-4 rounded-card border border-slow/40 bg-slow-bg p-4 sm:p-5"
+                    >
+                        <span className="flex size-12 shrink-0 items-center justify-center rounded-control bg-white text-slow-text">
+                            <ExclamationTriangleIcon className="size-6" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0 flex-1 basis-60">
+                            <h2 id="judul-bantuan" className="font-semibold">
+                                Mengalami gangguan IT?
+                            </h2>
+                            <p className="mt-1 text-sm leading-6 text-muted">
+                                Laporkan masalah jaringan, WiFi, akun, perangkat, atau aplikasi kampus. Simpan nomor tiket untuk memantau
+                                penanganannya.
+                            </p>
+                        </div>
+                        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+                            <Link
+                                href="/lapor"
+                                className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-control bg-ink px-5 text-sm font-semibold whitespace-nowrap text-white hover:bg-teal-text sm:flex-none"
+                            >
+                                Lapor gangguan <ArrowRightIcon className="size-4 shrink-0" aria-hidden="true" />
+                            </Link>
+                            <Link
+                                href="/cek-tiket"
+                                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-control border border-border bg-white px-5 text-sm font-semibold whitespace-nowrap text-ink hover:border-teal sm:flex-none"
+                            >
+                                Lacak tiket
+                            </Link>
+                        </div>
+                    </section>
 
                     {announcements.length > 0 && (
                         <section id="pengumuman" aria-label="Pengumuman layanan" className="mt-4 scroll-mt-6 space-y-2">

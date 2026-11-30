@@ -357,3 +357,10 @@
 - Kolom alias lab di form dan tabel Lab; alias tampil di layar TV lab, tab TV, dan `/admin/tv`, dengan nama resmi sebagai
   keterangan. Seeder mengisi `CBT Center Malalayang` dan `CBT Center Perkamil`.
 - Layar TV lab muat tanpa scrollbar pada 1920×1080 dan 1366×768, termasuk hari penuh dengan nama kegiatan panjang.
+
+## Tambahan — Akses Lapor gangguan (30 November 2026)
+
+- Tombol **Lapor Gangguan** di header semua halaman publik; di layar sempit tombol **Lapor** selalu terlihat di samping tombol
+  menu (ikon saja di bawah 380 px).
+- Kotak **Mengalami gangguan IT?** tepat di bawah banner beranda dengan tombol **Lapor gangguan** dan **Lacak tiket**.
+- Header tetap satu baris pada 360, 375, 390, 640, 1024, 1280, dan 1366 px, tanpa scroll horizontal; target sentuh 44 px.

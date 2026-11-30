@@ -1,5 +1,5 @@
 import TorangWordmark from '@/components/TorangWordmark';
-import { Bars3Icon, ChatBubbleLeftRightIcon, ClockIcon, EnvelopeIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { Bars3Icon, ChatBubbleLeftRightIcon, ClockIcon, EnvelopeIcon, ExclamationTriangleIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { Link, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 
@@ -41,9 +41,21 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                 Lewati ke konten utama
             </a>
             <header className="border-b border-border bg-white">
-                <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+                <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3 sm:gap-x-4">
                     <Link href="/" className="mr-auto rounded-control" aria-label="TORANG — Beranda">
                         <TorangWordmark />
+                    </Link>
+
+                    {/* Lapor gangguan selalu terlihat di layar sempit, tidak tersembunyi di dalam menu.
+                        Di bawah 380 px hanya ikon agar logo, tombol ini, dan tombol menu tetap satu baris. */}
+                    <Link
+                        href="/lapor"
+                        aria-label="Lapor gangguan"
+                        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-control border border-slow/40 bg-slow-bg px-2.5 text-xs font-semibold text-slow-text xl:hidden"
+                    >
+                        <ExclamationTriangleIcon className="size-4 shrink-0" aria-hidden="true" />
+                        <span className="hidden min-[380px]:inline">Lapor</span>
+                        <span className="hidden sm:inline">gangguan</span>
                     </Link>
 
                     <button
@@ -52,7 +64,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                         aria-expanded={menuOpen}
                         aria-controls="public-navigation"
                         onClick={() => setMenuOpen((open) => !open)}
-                        className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control border border-border text-ink lg:hidden"
+                        className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control border border-border text-ink xl:hidden"
                     >
                         {menuOpen ? (
                             <XMarkIcon className="size-5" aria-hidden="true" />
@@ -64,7 +76,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     <nav
                         id="public-navigation"
                         aria-label="Menu utama"
-                        className={`${menuOpen ? 'block' : 'hidden'} order-last w-full border-t border-border pt-2 lg:order-none lg:block lg:w-auto lg:border-0 lg:pt-0`}
+                        className={`${menuOpen ? 'block' : 'hidden'} order-last w-full border-t border-border pt-2 xl:order-none xl:block xl:w-auto xl:border-0 xl:pt-0`}
                         onKeyDown={(event) => {
                             if (event.key === 'Escape') {
                                 setMenuOpen(false);
@@ -85,7 +97,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                                 </li>
                             ))}
                         </ul>
-                        <div className="mt-2 grid grid-cols-2 gap-2 pb-2 lg:hidden">
+                        <div className="mt-2 grid grid-cols-2 gap-2 pb-2 xl:hidden">
                             <Link
                                 href="/ajukan"
                                 onClick={() => setMenuOpen(false)}
@@ -102,7 +114,15 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                         </div>
                     </nav>
 
-                    <div className="hidden gap-2 lg:flex">
+                    {/* Tampilan header lengkap mulai 1280 px; di bawahnya tiga tombol ini tidak muat satu baris bersama menu. */}
+                    <div className="hidden gap-2 xl:flex">
+                        <Link
+                            href="/lapor"
+                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-slow/40 bg-slow-bg px-4 text-sm font-semibold whitespace-nowrap text-slow-text hover:border-slow"
+                        >
+                            <ExclamationTriangleIcon className="size-4 shrink-0" aria-hidden="true" />
+                            Lapor Gangguan
+                        </Link>
                         <Link
                             href="/ajukan"
                             className="inline-flex min-h-11 flex-1 items-center justify-center rounded-control bg-teal-text px-3 text-sm font-semibold whitespace-nowrap text-white hover:bg-ink sm:flex-none sm:px-4"

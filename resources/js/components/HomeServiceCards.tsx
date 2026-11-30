@@ -1,8 +1,8 @@
 import {
     ArrowRightIcon,
     CalendarDaysIcon,
-    ChatBubbleLeftRightIcon,
     ComputerDesktopIcon,
+    ExclamationTriangleIcon,
     LockClosedIcon,
     MagnifyingGlassIcon,
     SignalIcon,
@@ -32,7 +32,7 @@ const services = [
         title: 'Lapor gangguan',
         description: 'Kirim kendala IT untuk ditangani petugas.',
         href: '/lapor',
-        icon: ChatBubbleLeftRightIcon,
+        icon: ExclamationTriangleIcon,
         color: 'bg-slow-bg text-slow-text',
     },
     {
