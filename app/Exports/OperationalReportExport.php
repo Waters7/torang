@@ -2,17 +2,15 @@
 
 namespace App\Exports;
 
-use Maatwebsite\Excel\Concerns\FromArray;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
-use Maatwebsite\Excel\Concerns\WithHeadings;
-use Maatwebsite\Excel\Concerns\WithStyles;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use App\Exports\Sheets\OperationalReportSectionSheet;
+use App\Exports\Sheets\OperationalReportSummarySheet;
+use Maatwebsite\Excel\Concerns\Export;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
 /**
- * Ekspor Excel laporan CBT/SLA dari App\Services\Reports\OperationalReports: judul, periode, catatan,
- * lalu tabel. Teks yang diawali karakter formula diberi apostrof agar tidak dieksekusi spreadsheet.
+ * Ekspor Excel laporan dari App\Services\Reports\OperationalReports: sheet Ringkasan, lalu satu sheet per bagian.
  */
-class OperationalReportExport implements FromArray, ShouldAutoSize, WithHeadings, WithStyles
+class OperationalReportExport implements Export, WithMultipleSheets
 {
     /**
      * @param  array<string, mixed>  $report
@@ -20,50 +18,25 @@ class OperationalReportExport implements FromArray, ShouldAutoSize, WithHeadings
     public function __construct(private readonly array $report) {}
 
     /**
-     * @return list<list<string>>
+     * @return list<object>
      */
-    public function headings(): array
+    public function sheets(): array
     {
         return [
-            [$this->report['title']],
-            [$this->report['start'].' s.d. '.$this->report['end']],
-            [$this->report['note']],
-            $this->report['headings'],
+            new OperationalReportSummarySheet($this->report),
+            ...array_map(fn (array $section): OperationalReportSectionSheet => new OperationalReportSectionSheet($this->report, $section), $this->report['sections']),
         ];
     }
 
     /**
-     * @return list<list<mixed>>
+     * Nilai sel: null → "Tidak ada data"; teks yang diawali karakter formula diberi apostrof agar tidak dieksekusi.
      */
-    public function array(): array
+    public static function clean(mixed $value): mixed
     {
-        return array_map(fn (array $row): array => array_map(function (mixed $value): mixed {
-            if ($value === null) {
-                return 'Tidak ada data';
-            }
-
-            // Jangan izinkan teks dari master data menjadi formula spreadsheet.
-            return is_string($value) && preg_match('/^[=+\-@\t\r\n]/', $value) ? "'".$value : $value;
-        }, $row), $this->report['rows']);
-    }
-
-    /**
-     * @return array<int, array<string, mixed>>
-     */
-    public function styles(Worksheet $sheet): array
-    {
-        $last = $sheet->getHighestColumn();
-
-        foreach ([1, 2, 3] as $row) {
-            $sheet->mergeCells("A{$row}:{$last}{$row}");
+        if ($value === null) {
+            return 'Tidak ada data';
         }
 
-        $sheet->getStyle('A3')->getAlignment()->setWrapText(true);
-        $sheet->getRowDimension(3)->setRowHeight(60);
-
-        return [
-            1 => ['font' => ['bold' => true, 'size' => 16]],
-            4 => ['font' => ['bold' => true]],
-        ];
+        return is_string($value) && preg_match('/^[=+\-@\t\r\n]/', $value) ? "'".$value : $value;
     }
 }

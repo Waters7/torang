@@ -1,7 +1,7 @@
 <?php
 
 use App\Enums\ActivityType;
-use App\Exports\OperationalReportExport;
+use App\Exports\Sheets\OperationalReportSectionSheet;
 use App\Models\Booking;
 use App\Models\Department;
 use App\Models\Lab;
@@ -27,12 +27,12 @@ it('menghitung CBT tanpa pending dan maintenance serta memisahkan hadir dari ter
     Booking::factory()->for($lab)->approved()->at('2026-10-26', '12:00', '13:00')->create(['activity_type' => ActivityType::Maintenance]);
     Booking::factory()->for($lab)->at('2026-10-26', '14:00', '15:00')->create();
     $report = app(OperationalReports::class)->build(['kind' => 'cbt', 'start' => '2026-10-26', 'end' => '2026-10-26', 'lab_id' => $lab->id, 'department_id' => $dept->id]);
-    expect($report['rows'][0])->toBe([$lab->name, 2, 3.0, 40, 28, 1, 8.0, 37.5, 0]);
+    expect(OperationalReports::section($report, 'labs')['rows'][0])->toBe([$lab->name, 2, 3.0, 40, 28, 1, 8.0, 37.5, 0]);
 });
 
 it('hari mendatang dan periode tanpa data tidak menjadi utilisasi nol palsu', function () {
     Lab::factory()->create();
-    $row = app(OperationalReports::class)->build(['kind' => 'cbt', 'start' => '2026-11-01', 'end' => '2026-11-30'])['rows'][0];
+    $row = OperationalReports::section(app(OperationalReports::class)->build(['kind' => 'cbt', 'start' => '2026-11-01', 'end' => '2026-11-30']), 'labs')['rows'][0];
     expect($row[4])->toBeNull()->and($row[6])->toBe(0.0)->and($row[7])->toBeNull();
 });
 
@@ -43,12 +43,12 @@ it('uptime ditimbang per cek dan durasi insiden dipotong pada batas periode', fu
         MonitorDailyStat::create(['monitor_id' => $monitor->id, 'date' => $date, 'checks_total' => $total, 'checks_up' => $up, 'checks_degraded' => 0, 'checks_down' => $down, 'uptime_percent' => 0]);
     }
     MonitorIncident::factory()->for($monitor)->create(['started_at' => '2026-09-30 23:00', 'resolved_at' => '2026-10-01 02:00', 'duration_seconds' => 10800]);
-    $rows = collect(app(OperationalReports::class)->build(['kind' => 'sla', 'start' => '2026-10-01', 'end' => '2026-10-02'])['rows'])->keyBy(fn ($r) => $r[0]);
+    $rows = collect(OperationalReports::section(app(OperationalReports::class)->build(['kind' => 'sla', 'start' => '2026-10-01', 'end' => '2026-10-02']), 'monitors')['rows'])->keyBy(fn ($r) => $r[0]);
     expect($rows[$monitor->name][6])->toBe(55.0)->and($rows[$monitor->name][8])->toBe(120.0)->and($rows[$empty->name][6])->toBeNull();
 });
 
 it('membatasi rentang ekspor dan melindungi formula spreadsheet', function () {
     expect(validationErrors(fn () => app(OperationalReports::class)->build(['kind' => 'cbt', 'start' => '2020-01-01', 'end' => '2026-10-27'])))->toHaveKey('end');
-    $export = new OperationalReportExport(['rows' => [['=HYPERLINK("url")', 12, null]]]);
+    $export = new OperationalReportSectionSheet([], ['title' => 'Rincian', 'headings' => ['A', 'B', 'C'], 'rows' => [['=HYPERLINK("url")', 12, null]]]);
     expect($export->array()[0])->toBe(['\'=HYPERLINK("url")', 12, 'Tidak ada data']);
 });

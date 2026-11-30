@@ -4,6 +4,7 @@ namespace App\Filament\Widgets\Executive;
 
 use App\Filament\Widgets\Executive\Concerns\ExecutiveWidget;
 use App\Services\Dashboard\ExecutiveInsights;
+use App\Services\Reports\ServiceTargets;
 use Filament\Widgets\ChartWidget;
 
 class NetworkUptimeChart extends ChartWidget
@@ -20,7 +21,7 @@ class NetworkUptimeChart extends ChartWidget
 
     public function getDescription(): ?string
     {
-        return 'Dari statistik harian monitoring. Hijau ≥ '.number_format(ExecutiveInsights::UPTIME_TARGET, 1, ',', '.')
+        return 'Dari statistik harian monitoring. Hijau ≥ '.number_format(app(ServiceTargets::class)->uptime(), 1, ',', '.')
             .'%, kuning ≥ '.ExecutiveInsights::UPTIME_CRITICAL.'%, merah di bawahnya. Untuk evaluasi SLA ISP.';
     }
 

@@ -3,7 +3,7 @@
 namespace App\Filament\Widgets\Executive;
 
 use App\Filament\Widgets\Executive\Concerns\ExecutiveWidget;
-use App\Services\Dashboard\ExecutiveInsights;
+use App\Services\Reports\ServiceTargets;
 use App\Support\Format;
 use Filament\Widgets\ChartWidget;
 
@@ -21,7 +21,7 @@ class TicketResponseChart extends ChartWidget
 
     public function getDescription(): ?string
     {
-        return 'Median per periode, dalam jam. Target waktu tanggap ≤ '.Format::duration(ExecutiveInsights::RESPONSE_TARGET_MINUTES).'.';
+        return 'Median per periode, dalam jam. Target waktu tanggap ≤ '.Format::duration(app(ServiceTargets::class)->responseMinutes()).'.';
     }
 
     protected function getData(): array

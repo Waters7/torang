@@ -33,6 +33,11 @@ return [
         'bookings.show_sunday' => false,
         'reports.cbt.operating_days' => [1, 2, 3, 4, 5, 6],
 
+        // Target layanan untuk laporan SLA/OLA dan Dashboard Eksekutif (menit, waktu kalender).
+        'reports.sla.uptime_target' => 99.5,
+        'reports.ola.response_minutes' => 240,
+        'reports.ola.resolve_minutes' => ['urgent' => 240, 'high' => 480, 'normal' => 1440, 'low' => 4320],
+
         // Monitoring (null pada monitor = pakai nilai ini)
         'monitoring.interval_minutes' => 1,
         'monitoring.timeout_seconds' => 5,

@@ -86,6 +86,8 @@ bermasalah, catatan kendala, pengisi. Tombol "Buat tiket" dari kendala → membu
 ### 3.5 Laporan
 Rekap per lab / bulan / semester / penyelenggara, jumlah kegiatan, total jam, peserta,
 utilisasi (jam terpakai ÷ jam operasional tersedia). Export Excel & PDF.
+Periode bulanan, tahunan (dirinci per bulan), atau rentang tanggal, termasuk rincian tanggal pemakaian
+(tambahan; lihat DECISIONS.md).
 
 ---
 
@@ -166,6 +168,8 @@ Enum `MonitorStatus`: `up` (Online), `degraded` (Lambat), `down` (Offline), `unk
   abu-abu tanpa data — ambang bisa diatur).
 - Admin: grafik latency/response time (24 jam, 7 hari, 30 hari), daftar insiden,
   uptime bulanan per monitor untuk evaluasi SLA ISP (export Excel/PDF).
+- Tambahan (lihat DECISIONS.md): laporan SLA dengan target dari Pengaturan umum, laporan OLA helpdesk, dan laporan
+  monitoring aplikasi, masing-masing bulanan/tahunan.
 
 > **Catatan penempatan server:** server TORANG sebaiknya berada di luar jaringan kampus
 > (VPS/cloud) supaya tetap bisa mendeteksi dan mengirim notifikasi saat jaringan kampus down.

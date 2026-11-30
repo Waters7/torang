@@ -36,7 +36,34 @@ class GeneralSettings
         'uptime_good_percent' => 'public.uptime_good_percent',
         'uptime_warning_percent' => 'public.uptime_warning_percent',
         'operating_days' => 'reports.cbt.operating_days',
+        'sla_uptime_target' => 'reports.sla.uptime_target',
     ];
+
+    /** Field form target penyelesaian OLA (jam) → prioritas tiket. */
+    public const RESOLVE_FIELDS = [
+        'ola_resolve_urgent_hours' => 'urgent',
+        'ola_resolve_high_hours' => 'high',
+        'ola_resolve_normal_hours' => 'normal',
+        'ola_resolve_low_hours' => 'low',
+    ];
+
+    /**
+     * Isi awal form: nilai pengaturan, dengan target OLA ditampilkan dalam jam.
+     *
+     * @return array<string, mixed>
+     */
+    public function formState(SettingsService $settings): array
+    {
+        $state = collect(self::KEYS)->map(fn (string $key): mixed => $settings->get($key))->all();
+        $state['ola_response_hours'] = round((int) $settings->get('reports.ola.response_minutes') / 60, 2);
+        $resolve = (array) $settings->get('reports.ola.resolve_minutes');
+
+        foreach (self::RESOLVE_FIELDS as $field => $priority) {
+            $state[$field] = round((int) ($resolve[$priority] ?? 0) / 60, 2);
+        }
+
+        return $state;
+    }
 
     /**
      * @param  array<string, mixed>  $input
@@ -68,6 +95,18 @@ class GeneralSettings
             'uptime_warning_percent' => ['required', 'numeric', 'between:0,100', 'lt:uptime_good_percent'],
             'operating_days' => ['required', 'array', 'min:1'],
             'operating_days.*' => ['integer', 'between:1,7', 'distinct'],
+            'sla_uptime_target' => ['required', 'numeric', 'between:50,100'],
+            'ola_response_hours' => ['required', 'numeric', 'between:0.25,720'],
+            ...collect(self::RESOLVE_FIELDS)->mapWithKeys(fn (string $priority, string $field): array => [
+                $field => ['required', 'numeric', 'between:0.25,2160'],
+            ])->all(),
+        ], [], [
+            'sla_uptime_target' => 'target uptime SLA',
+            'ola_response_hours' => 'target respons pertama',
+            'ola_resolve_urgent_hours' => 'target selesai Mendesak',
+            'ola_resolve_high_hours' => 'target selesai Tinggi',
+            'ola_resolve_normal_hours' => 'target selesai Normal',
+            'ola_resolve_low_hours' => 'target selesai Rendah',
         ])->validate();
 
         $values = [];
@@ -79,6 +118,13 @@ class GeneralSettings
         foreach (['reminders.service_days', 'reports.cbt.operating_days'] as $key) {
             $values[$key] = array_map('intval', $values[$key]);
         }
+
+        // Target OLA diisi dalam jam, disimpan dalam menit.
+        $values['reports.sla.uptime_target'] = (float) $data['sla_uptime_target'];
+        $values['reports.ola.response_minutes'] = (int) round($data['ola_response_hours'] * 60);
+        $values['reports.ola.resolve_minutes'] = collect(self::RESOLVE_FIELDS)
+            ->mapWithKeys(fn (string $priority, string $field): array => [$priority => (int) round($data[$field] * 60)])
+            ->all();
 
         app(SettingsService::class)->setMany($values);
         PublicStatus::flushCache();

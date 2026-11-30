@@ -74,7 +74,7 @@ it('menyaring isi dashboard dan menghitung status monitor aktif', function () {
 
 it('menampilkan validasi rentang laporan dan menandai kegagalan backup', function () {
     $this->actingAs(userWithRole(Role::SuperAdmin));
-    Livewire::test(OperationalReports::class)->fillForm(['start' => '2020-01-01', 'end' => '2026-10-27'])->call('generate')->assertHasFormErrors(['end']);
+    Livewire::test(OperationalReports::class)->fillForm(['period' => 'range', 'start' => '2020-01-01', 'end' => '2026-10-27'])->call('generate')->assertHasFormErrors(['end']);
     Artisan::shouldReceive('call')->once()->with('backup:run', ['--only-db' => true, '--disable-notifications' => true])->andReturn(1);
     expect(fn () => (new RunDatabaseBackup)->handle())->toThrow(RuntimeException::class);
     expect(Cache::get('backups.last-run')['status'])->toBe('Gagal');

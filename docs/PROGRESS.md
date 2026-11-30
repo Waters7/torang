@@ -364,3 +364,14 @@
   menu (ikon saja di bawah 380 px).
 - Kotak **Mengalami gangguan IT?** tepat di bawah banner beranda dengan tombol **Lapor gangguan** dan **Lacak tiket**.
 - Header tetap satu baris pada 360, 375, 390, 640, 1024, 1280, dan 1366 px, tanpa scroll horizontal; target sentuh 44 px.
+
+## Tambahan — Laporan bulanan & tahunan, SLA, OLA, monitoring aplikasi (30 November 2026)
+
+- Menu **Laporan CBT, SLA & OLA**: periode Bulanan / Tahunan (dirinci per bulan) / Rentang tanggal; jenis laporan Pemakaian
+  CBT (termasuk tanggal dipakai dan rincian tanggal pemakaian), Uptime & SLA (target, batas offline, status), OLA helpdesk
+  (respons pertama, penyelesaian per prioritas/kategori, status OLA tiap tiket), dan Monitoring aplikasi (uptime, waktu
+  respons, insiden terlama, status saat ini, SSL).
+- Ringkasan angka di atas laporan; unduh Excel multi-sheet dan PDF A4 lanskap dengan nama berkas sesuai jenis dan periode.
+- Pengaturan umum › **Target SLA & OLA**; Dashboard Eksekutif memakai target yang sama.
+- Verifikasi: `php artisan test` **555 lulus** · `pint` bersih · halaman laporan dan pengaturan diperiksa di browser lokal
+  dengan data contoh.

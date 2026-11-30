@@ -9,10 +9,13 @@ use App\Filament\NavigationGroup;
 use App\Models\Department;
 use App\Models\Lab;
 use App\Services\Reports\OperationalReports as Reports;
+use App\Services\Reports\ReportPeriod;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\CarbonImmutable;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
@@ -21,7 +24,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use UnitEnum;
 
 /**
- * Laporan CBT & SLA (SPEC §3.5, §5.5): tampil di halaman, unduh Excel atau PDF A4 lanskap.
+ * Laporan CBT, SLA & OLA (SPEC §3.5, §5.5): bulanan, tahunan, atau rentang tanggal; tampil di halaman,
+ * unduh Excel (satu sheet per bagian) atau PDF A4 lanskap. Logika ada di App\Services\Reports.
  */
 class OperationalReports extends Page
 {
@@ -29,7 +33,9 @@ class OperationalReports extends Page
 
     protected static string|UnitEnum|null $navigationGroup = NavigationGroup::LabCbt;
 
-    protected static ?string $title = 'Laporan CBT & SLA';
+    protected static ?string $title = 'Laporan CBT, SLA & OLA';
+
+    protected static ?string $navigationLabel = 'Laporan CBT, SLA & OLA';
 
     protected static ?string $slug = 'laporan-operasional';
 
@@ -54,6 +60,9 @@ class OperationalReports extends Page
     {
         $this->form->fill([
             'kind' => 'cbt',
+            'period' => ReportPeriod::MONTH,
+            'year' => now()->year,
+            'month' => now()->month,
             'start' => now()->startOfMonth()->toDateString(),
             'end' => now()->toDateString(),
         ]);
@@ -65,27 +74,56 @@ class OperationalReports extends Page
     {
         return $schema
             ->statePath('data')
-            ->columns(3)
+            ->columns(4)
             ->components([
                 Select::make('kind')
                     ->label('Laporan')
-                    ->options(['cbt' => 'Pemakaian CBT', 'sla' => 'Uptime & SLA'])
-                    ->required(),
+                    ->options(Reports::KINDS)
+                    ->required()
+                    ->live(),
+                Select::make('period')
+                    ->label('Periode')
+                    ->options([ReportPeriod::MONTH => 'Bulanan', ReportPeriod::YEAR => 'Tahunan', ReportPeriod::RANGE => 'Rentang tanggal'])
+                    ->required()
+                    ->live(),
+                Select::make('month')
+                    ->label('Bulan')
+                    ->options(collect(range(1, 12))->mapWithKeys(fn (int $month): array => [$month => CarbonImmutable::create(2000, $month, 1)->translatedFormat('F')])->all())
+                    ->required()
+                    ->visible(fn (Get $get): bool => $get('period') === ReportPeriod::MONTH),
+                Select::make('year')
+                    ->label('Tahun')
+                    ->options(fn (): array => collect(range(now()->year, now()->year - 5))->mapWithKeys(fn (int $year): array => [$year => (string) $year])->all())
+                    ->required()
+                    ->visible(fn (Get $get): bool => $get('period') !== ReportPeriod::RANGE),
                 DatePicker::make('start')
                     ->label('Mulai')
-                    ->required(),
+                    ->required()
+                    ->visible(fn (Get $get): bool => $get('period') === ReportPeriod::RANGE),
                 DatePicker::make('end')
                     ->label('Sampai')
                     ->required()
-                    ->afterOrEqual('start'),
+                    ->afterOrEqual('start')
+                    ->visible(fn (Get $get): bool => $get('period') === ReportPeriod::RANGE),
                 Select::make('lab_id')
-                    ->label('Lab (laporan CBT)')
+                    ->label('Lab')
                     ->options(fn (): array => Lab::query()->orderBy('name')->pluck('name', 'id')->all())
-                    ->searchable(),
+                    ->searchable()
+                    ->visible(fn (Get $get): bool => $get('kind') === 'cbt'),
                 Select::make('department_id')
-                    ->label('Penyelenggara / jurusan monitor')
+                    ->label(fn (Get $get): string => match ($get('kind')) {
+                        'sla' => 'Jurusan monitor',
+                        'ola' => 'Jurusan pelapor',
+                        default => 'Penyelenggara',
+                    })
                     ->options(fn (): array => Department::query()->ordered()->pluck('name', 'id')->all())
-                    ->searchable(),
+                    ->searchable()
+                    ->visible(fn (Get $get): bool => in_array($get('kind'), ['cbt', 'sla', 'ola'], true)),
+                Select::make('group')
+                    ->label('Grup monitor')
+                    ->options(['application' => 'Aplikasi', 'network' => 'Jaringan'])
+                    ->placeholder('Semua')
+                    ->visible(fn (Get $get): bool => $get('kind') === 'sla'),
             ]);
     }
 
@@ -104,7 +142,7 @@ class OperationalReports extends Page
     {
         $this->generate();
 
-        return Excel::download(new OperationalReportExport($this->report), 'laporan-operasional.xlsx');
+        return Excel::download(new OperationalReportExport($this->report), $this->report['filename'].'.xlsx');
     }
 
     public function pdf(): StreamedResponse
@@ -116,6 +154,6 @@ class OperationalReports extends Page
             ->setOption('isFontSubsettingEnabled', true)
             ->output();
 
-        return response()->streamDownload(fn () => print ($bytes), 'laporan-operasional.pdf');
+        return response()->streamDownload(fn () => print ($bytes), $this->report['filename'].'.pdf');
     }
 }

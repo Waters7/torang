@@ -763,3 +763,25 @@ fase terkait.
   kotak jalur cepat di bawah banner yang tidak ikut berputar.
 - Tiga tombol header (Lapor Gangguan, Ajukan Pemakaian, Masuk Petugas) bersama menu tidak muat satu baris di bawah 1280 px,
   sehingga header lengkap kini mulai `xl` (sebelumnya `lg`). Di bawahnya: logo, tombol Lapor, dan tombol menu.
+
+## Tambahan — Laporan bulanan/tahunan, SLA, OLA, dan monitoring aplikasi (30 November 2026)
+
+- Atas permintaan pengguna, menu **Lab CBT › Laporan CBT, SLA & OLA** (`/admin/laporan-operasional`) mendapat periode
+  **Bulanan**, **Tahunan** (dirinci per bulan), dan **Rentang tanggal** (maks. 366 hari), serta dua jenis laporan baru di luar
+  SPEC: **OLA helpdesk** dan **Monitoring aplikasi**. Logika ada di `app/Services/Reports` (satu kelas per jenis laporan,
+  `ReportPeriod`, `MonitorStats`); halaman Filament hanya form dan unduhan.
+- **Target layanan** dipindah ke Pengaturan umum › Target SLA & OLA (`reports.sla.uptime_target`,
+  `reports.ola.response_minutes`, `reports.ola.resolve_minutes`), diisi dalam jam dan disimpan dalam menit. Default: uptime
+  99,5%, respons pertama ≤ 4 jam (sama dengan Dashboard Eksekutif sebelumnya), penyelesaian Mendesak 4 jam, Tinggi 8 jam,
+  Normal 24 jam, Rendah 72 jam. Dashboard Eksekutif membaca pengaturan yang sama (konstanta lama dihapus).
+- **OLA** memakai waktu kalender sejak tiket dibuat. Respons pertama = `first_responded_at` (catatan penanganan/tindak lanjut
+  pertama); bila kosong tetapi tiket selesai, waktu selesai dipakai. Tiket yang belum direspons/selesai setelah melewati
+  target dihitung **tidak memenuhi**; yang masih dalam batas waktu belum dinilai dan tidak masuk persentase.
+- **SLA** menambah kolom batas offline = (100% − target) × hari berdata × 1.440 menit dan status Memenuhi/Tidak memenuhi;
+  tanpa cek = Tidak ada data, bukan 100%.
+- **Pemakaian CBT** menambah ringkasan per bulan dengan kolom Tanggal dipakai, rekap per jurusan dan jenis kegiatan, serta
+  rincian tanggal pemakaian (atas permintaan pengguna). Lab nonaktif hanya muncul bila dipakai pada periode laporan.
+- Ekspor Excel: sheet Ringkasan lalu satu sheet per bagian (nama ≤ 31 karakter; teks berawalan karakter formula diberi
+  apostrof). Nama berkas `laporan-{jenis}-{periode}`, mis. `laporan-sla-2026-11.pdf`.
+- Perbaikan sampingan: `PrefixesFormValidationErrors` tidak lagi memberi awalan `data.` dua kali pada galat validasi
+  field Filament, sehingga pesan galatnya tampil di bawah field.

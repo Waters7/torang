@@ -50,7 +50,7 @@ class GeneralSettings extends Page
 
     public function mount(SettingsService $settings): void
     {
-        $this->form->fill(collect(Settings::KEYS)->map(fn (string $key): mixed => $settings->get($key))->all());
+        $this->form->fill(app(Settings::class)->formState($settings));
     }
 
     public function form(Schema $schema): Schema
@@ -98,6 +98,19 @@ class GeneralSettings extends Page
                         Toggle::make('show_history_bars')->label('Tampilkan bar riwayat'),
                         TextInput::make('uptime_good_percent')->label('Ambang uptime hijau (%)')->numeric()->required(),
                         TextInput::make('uptime_warning_percent')->label('Ambang uptime kuning (%)')->numeric()->required(),
+                    ]),
+                Section::make('Target SLA & OLA')
+                    ->description('Dipakai laporan Uptime & SLA, OLA helpdesk, dan Dashboard Eksekutif. Waktu OLA dihitung '
+                        .'dalam waktu kalender sejak tiket dibuat.')
+                    ->columns(3)
+                    ->schema([
+                        TextInput::make('sla_uptime_target')->label('Target uptime SLA (%)')->numeric()->minValue(50)->maxValue(100)->required(),
+                        TextInput::make('ola_response_hours')->label('Respons pertama maks. (jam)')->numeric()->minValue(0.25)->required()
+                            ->helperText('Mis. 0,5 = 30 menit.'),
+                        TextInput::make('ola_resolve_urgent_hours')->label('Selesai — Mendesak (jam)')->numeric()->minValue(0.25)->required(),
+                        TextInput::make('ola_resolve_high_hours')->label('Selesai — Tinggi (jam)')->numeric()->minValue(0.25)->required(),
+                        TextInput::make('ola_resolve_normal_hours')->label('Selesai — Normal (jam)')->numeric()->minValue(0.25)->required(),
+                        TextInput::make('ola_resolve_low_hours')->label('Selesai — Rendah (jam)')->numeric()->minValue(0.25)->required(),
                     ]),
                 Section::make('Pengaturan terkait')
                     ->description('Interval monitoring dan kanal notifikasi tersedia di Monitoring › Pengaturan. '

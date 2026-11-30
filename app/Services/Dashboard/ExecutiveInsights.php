@@ -18,7 +18,8 @@ use App\Models\Monitor;
 use App\Models\MonitorDailyStat;
 use App\Models\MonitorIncident;
 use App\Models\Ticket;
-use App\Services\Reports\OperationalReports;
+use App\Services\Reports\CbtUsageReport;
+use App\Services\Reports\ServiceTargets;
 use App\Services\SettingsService;
 use App\Support\Format;
 use Carbon\CarbonImmutable;
@@ -48,11 +49,7 @@ class ExecutiveInsights
 
     public const BROKEN_PC_PERCENT = 10;
 
-    public const UPTIME_TARGET = 99.5;
-
     public const UPTIME_CRITICAL = 95;
-
-    public const RESPONSE_TARGET_MINUTES = 240;
 
     public const TREND_ALERT_PERCENT = 30;
 
@@ -71,7 +68,8 @@ class ExecutiveInsights
 
     public function __construct(
         private readonly SettingsService $settings,
-        private readonly OperationalReports $reports,
+        private readonly CbtUsageReport $reports,
+        private readonly ServiceTargets $targets,
     ) {}
 
     /**
@@ -296,7 +294,7 @@ class ExecutiveInsights
                 'label' => 'Uptime (%)',
                 'data' => $monitors->pluck('uptime')->all(),
                 'backgroundColor' => $monitors->map(fn (array $row): string => match (true) {
-                    $row['uptime'] >= self::UPTIME_TARGET => OperationsDashboard::ACCENTS['green'],
+                    $row['uptime'] >= $this->targets->uptime() => OperationsDashboard::ACCENTS['green'],
                     $row['uptime'] >= self::UPTIME_CRITICAL => '#E9A23B',
                     default => '#D64545',
                 })->all(),
@@ -394,14 +392,14 @@ class ExecutiveInsights
 
         $monitors = $this->networkUptime($start, $end)['monitors'];
         $incidents = $this->networkIncidents($start, $end)->countBy('monitor_id');
-        $below = $monitors->filter(fn (array $row): bool => $row['uptime'] < self::UPTIME_TARGET)->take(3);
+        $below = $monitors->filter(fn (array $row): bool => $row['uptime'] < $this->targets->uptime())->take(3);
 
         foreach ($below as $row) {
             $insights[] = [
                 'level' => $row['uptime'] < self::UPTIME_CRITICAL ? 'danger' : 'warning',
                 'area' => 'Jaringan',
                 'title' => "Jaringan {$row['name']}: uptime {$this->percent($row['uptime'])}",
-                'detail' => ($incidents[$row['id']] ?? 0).' insiden pada periode ini · target '.$this->percent(self::UPTIME_TARGET).'.',
+                'detail' => ($incidents[$row['id']] ?? 0).' insiden pada periode ini · target '.$this->percent($this->targets->uptime()).'.',
                 'action' => filled($row['isp'])
                     ? "Evaluasi SLA ISP {$row['isp']} dan minta laporan gangguannya."
                     : 'Periksa router dan koneksi ISP jurusan ini.',
@@ -413,7 +411,7 @@ class ExecutiveInsights
                 'level' => 'success',
                 'area' => 'Jaringan',
                 'title' => 'Semua jaringan jurusan memenuhi target uptime',
-                'detail' => 'Uptime setiap jurusan ≥ '.$this->percent(self::UPTIME_TARGET).' pada periode ini.',
+                'detail' => 'Uptime setiap jurusan ≥ '.$this->percent($this->targets->uptime()).' pada periode ini.',
                 'action' => 'Lanjutkan pemantauan; gunakan data ini saat evaluasi kontrak ISP.',
             ];
         }
@@ -452,13 +450,13 @@ class ExecutiveInsights
         $response = $this->medianMinutes($tickets, 'responseMinutes');
 
         if ($response !== null) {
-            $late = $response > self::RESPONSE_TARGET_MINUTES;
+            $late = $response > $this->targets->responseMinutes();
 
             $insights[] = [
                 'level' => $late ? 'warning' : 'success',
                 'area' => 'Layanan',
                 'title' => 'Waktu tanggap median '.Format::duration((int) round($response)),
-                'detail' => 'Target ≤ '.Format::duration(self::RESPONSE_TARGET_MINUTES).' dari tiket diterima sampai tindak lanjut pertama.',
+                'detail' => 'Target ≤ '.Format::duration($this->targets->responseMinutes()).' dari tiket diterima sampai tindak lanjut pertama.',
                 'action' => $late
                     ? 'Tinjau pembagian petugas jaga dan pastikan notifikasi tiket baru diterima petugas.'
                     : 'Sesuai target; pertahankan pola penanganan saat ini.',
