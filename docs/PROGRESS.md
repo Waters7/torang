@@ -375,3 +375,13 @@
 - Pengaturan umum › **Target SLA & OLA**; Dashboard Eksekutif memakai target yang sama.
 - Verifikasi: `php artisan test` **555 lulus** · `pint` bersih · halaman laporan dan pengaturan diperiksa di browser lokal
   dengan data contoh.
+
+## Tambahan — Tata tertib & sakelar form pengajuan (3 Desember 2026)
+
+- Pengaturan umum › Form pengajuan Lab CBT: sakelar wajib lampiran surat permohonan dan wajib persetujuan tata tertib,
+  serta isian tata tertib pemakaian Lab CBT.
+- Data Lab › Aturan khusus lab (contoh: CBT Center Perkamil wajib lepas sepatu).
+- Form `/ajukan` menampilkan tata tertib umum + aturan khusus lab terpilih; kolom unggah, centang persetujuan, teks
+  pembuka, judul langkah 4, dan butir Ketentuan menyesuaikan sakelar.
+- Verifikasi: `php artisan test` **560 lulus** · `pint` bersih · TypeScript bersih · form `/ajukan` diperiksa di browser lokal
+  (desktop 1366 px dan ponsel 390 px, sakelar aktif dan nonaktif).

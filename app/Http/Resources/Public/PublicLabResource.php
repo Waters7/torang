@@ -28,6 +28,7 @@ class PublicLabResource extends JsonResource
                 'label' => $this->status->label(),
             ],
             'color' => $this->color,
+            'rules' => $this->usageRules(),
         ];
     }
 }

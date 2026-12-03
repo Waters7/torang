@@ -12,6 +12,7 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -88,6 +89,23 @@ class GeneralSettings extends Page
                             ->options([1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'])
                             ->columns(2)
                             ->required(),
+                    ]),
+                Section::make('Form pengajuan Lab CBT')
+                    ->description('Berlaku untuk form pengajuan publik (/ajukan). Pengajuan yang sudah masuk tidak berubah.')
+                    ->columns(2)
+                    ->schema([
+                        Toggle::make('require_attachment')
+                            ->label('Wajibkan lampiran surat permohonan (PDF)')
+                            ->helperText('Nonaktifkan bila pemohon tidak perlu mengunggah surat; kolom unggah disembunyikan.'),
+                        Toggle::make('require_rules_agreement')
+                            ->label('Wajibkan persetujuan tata tertib')
+                            ->helperText('Bila aktif, pemohon harus mencentang persetujuan tata tertib sebelum mengirim.'),
+                        Textarea::make('lab_rules')
+                            ->label('Tata tertib pemakaian Lab CBT')
+                            ->helperText('Satu aturan per baris. Tampil di form pengajuan. Aturan khusus tiap lab (mis. lepas sepatu) diatur di Lab CBT › Lab.')
+                            ->rows(7)
+                            ->maxLength(5000)
+                            ->columnSpanFull(),
                     ]),
                 Section::make('Pengingat & tampilan publik')
                     ->columns(2)

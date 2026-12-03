@@ -21,6 +21,7 @@ it('membuat lab beserta jumlah perangkat', function () {
             'capacity' => 30,
             'status' => 'active',
             'color' => '#04B6A3',
+            'usage_rules' => "Lepas sepatu sebelum masuk ruang lab.\nSimpan tas di rak depan.",
             'deviceCounts' => [
                 ['device_type' => 'pc_client', 'total' => 30, 'good' => 28, 'broken' => 2, 'notes' => null],
             ],
@@ -31,7 +32,8 @@ it('membuat lab beserta jumlah perangkat', function () {
     $lab = Lab::query()->where('code', 'LAB-9')->with('deviceCounts')->sole();
 
     expect($lab->readyPcCount())->toBe(28)
-        ->and($lab->deviceCounts->first()->device_type)->toBe(DeviceType::PcClient);
+        ->and($lab->deviceCounts->first()->device_type)->toBe(DeviceType::PcClient)
+        ->and($lab->usageRules())->toBe(['Lepas sepatu sebelum masuk ruang lab.', 'Simpan tas di rak depan.']);
 });
 
 it('menolak jumlah baik + rusak melebihi total', function () {

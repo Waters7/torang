@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['code', 'name', 'alias', 'location', 'capacity', 'color', 'status', 'pic_user_id', 'photo_path', 'description'])]
+#[Fillable(['code', 'name', 'alias', 'location', 'capacity', 'color', 'status', 'pic_user_id', 'photo_path', 'description', 'usage_rules'])]
 class Lab extends Model
 {
     /** @use HasFactory<LabFactory> */
@@ -77,6 +77,30 @@ class Lab extends Model
     public function displayName(): string
     {
         return $this->alias ?: $this->name;
+    }
+
+    /**
+     * Aturan khusus lab ini (satu aturan per baris), mis. "Lepas sepatu sebelum masuk ruang lab".
+     *
+     * @return list<string>
+     */
+    public function usageRules(): array
+    {
+        return self::splitLines($this->usage_rules);
+    }
+
+    /**
+     * Pecah teks per baris menjadi daftar aturan; baris kosong dan penomoran/bullet di awal dibuang.
+     *
+     * @return list<string>
+     */
+    public static function splitLines(?string $text): array
+    {
+        return collect(preg_split('/\R/', (string) $text))
+            ->map(fn (string $line): string => trim((string) preg_replace('/^\s*(?:[-*•]|\d+[.)])\s*/u', '', $line)))
+            ->filter()
+            ->values()
+            ->all();
     }
 
     public function isBookable(): bool

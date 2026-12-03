@@ -31,6 +31,18 @@ return [
         'bookings.close_time' => '17:00',
         'bookings.approver_roles' => ['kepala_unit', 'super_admin'],
         'bookings.show_sunday' => false,
+        // Form pengajuan publik: lampiran surat permohonan dan centang persetujuan tata tertib bisa dimatikan.
+        'bookings.require_attachment' => true,
+        'bookings.require_rules_agreement' => true,
+        // Tata tertib umum pemakaian Lab CBT; aturan khusus tiap lab ada di kolom labs.usage_rules.
+        'bookings.lab_rules' => [
+            'Hadir tepat waktu dan melapor kepada petugas jaga sebelum kegiatan dimulai.',
+            'Gunakan komputer hanya untuk kegiatan yang diajukan; jangan memasang aplikasi atau mengubah pengaturan komputer.',
+            'Jangan mencabut, memindahkan, atau mengganti kabel dan perangkat tanpa izin petugas.',
+            'Segera laporkan kerusakan atau kendala perangkat kepada petugas jaga atau melalui menu Lapor gangguan.',
+            'Dilarang makan dan minum di dalam ruang lab.',
+            'Jaga kebersihan lab: buang sampah pada tempatnya serta rapikan meja dan kursi setelah kegiatan selesai.',
+        ],
         'reports.cbt.operating_days' => [1, 2, 3, 4, 5, 6],
 
         // Target layanan untuk laporan SLA/OLA dan Dashboard Eksekutif (menit, waktu kalender).

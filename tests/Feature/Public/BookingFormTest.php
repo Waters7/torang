@@ -61,8 +61,43 @@ it('menampilkan form pengajuan dengan data lab dan ketentuan', function () {
             ->has('departments', 1)
             ->where('activityTypes', fn ($types) => ! collect($types)->contains('value', 'maintenance'))
             ->where('rules.minDate', '2026-11-05')
+            ->where('requirements', ['attachment' => true, 'rulesAgreement' => true])
+            ->where('labRules', fn ($rules) => count($rules) > 0)
+            ->where('labs.0.rules', [])
             ->where('turnstileSiteKey', 'test-site-key')
             ->where('selectedLabId', $this->lab->id));
+});
+
+it('menampilkan tata tertib dari pengaturan dan aturan khusus tiap lab', function () {
+    app(SettingsService::class)->set('bookings.lab_rules', ['Jaga kebersihan lab.', 'Laporkan kerusakan perangkat.']);
+    $this->lab->update(['usage_rules' => "- Lepas sepatu sebelum masuk.\n\n2. Simpan tas di loker."]);
+
+    $this->get('/ajukan')->assertInertia(fn (Assert $page) => $page
+        ->where('labRules', ['Jaga kebersihan lab.', 'Laporkan kerusakan perangkat.'])
+        ->where('labs.0.rules', ['Lepas sepatu sebelum masuk.', 'Simpan tas di loker.']));
+});
+
+it('tidak meminta lampiran bila dimatikan di pengaturan', function () {
+    app(SettingsService::class)->set('bookings.require_attachment', false);
+
+    $this->get('/ajukan')->assertInertia(fn (Assert $page) => $page->where('requirements.attachment', false));
+
+    // Berkas yang tetap terkirim diabaikan karena lampiran tidak dipakai.
+    $this->post('/ajukan', ($this->payload)())->assertSessionHasNoErrors();
+    $this->post('/ajukan', ($this->payload)(['attachment' => null, 'date' => '2026-11-10']))->assertSessionHasNoErrors();
+
+    expect(Booking::query()->whereNotNull('attachment_path')->count())->toBe(0)
+        ->and(Booking::count())->toBe(2);
+    expect(Storage::disk('local')->allFiles())->toBe([]);
+});
+
+it('tidak mewajibkan persetujuan tata tertib bila dimatikan di pengaturan', function () {
+    $this->post('/ajukan', ($this->payload)(['rules_accepted' => '']))->assertSessionHasErrors('rules_accepted');
+
+    app(SettingsService::class)->set('bookings.require_rules_agreement', false);
+
+    $this->post('/ajukan', ($this->payload)(['rules_accepted' => '']))->assertSessionHasNoErrors();
+    expect(Booking::count())->toBe(1);
 });
 
 it('menyimpan pengajuan publik, lampiran privat, dan mengirim kode ke pemohon', function () {

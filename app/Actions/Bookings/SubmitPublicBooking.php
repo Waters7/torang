@@ -25,8 +25,9 @@ class SubmitPublicBooking
 
     /**
      * @param  array<string, mixed>  $data  Data tervalidasi dari StoreBookingRequest.
+     * @param  UploadedFile|null  $attachment  Null bila lampiran tidak dipakai (Pengaturan umum).
      */
-    public function handle(array $data, UploadedFile $attachment): Booking
+    public function handle(array $data, ?UploadedFile $attachment): Booking
     {
         $booking = DB::transaction(function () use ($data, $attachment): Booking {
             // Kunci baris lab agar dua pengajuan bersamaan tidak lolos cek bentrok.
@@ -35,7 +36,7 @@ class SubmitPublicBooking
             $this->rules->validate($data, isPublic: true);
 
             $code = $this->codes->generate();
-            $path = $attachment->storeAs("bookings/{$code}", 'surat-permohonan.pdf', 'local');
+            $path = $attachment?->storeAs("bookings/{$code}", 'surat-permohonan.pdf', 'local');
 
             return Booking::create([
                 ...$data,

@@ -785,3 +785,14 @@ fase terkait.
   apostrof). Nama berkas `laporan-{jenis}-{periode}`, mis. `laporan-sla-2026-11.pdf`.
 - Perbaikan sampingan: `PrefixesFormValidationErrors` tidak lagi memberi awalan `data.` dua kali pada galat validasi
   field Filament, sehingga pesan galatnya tampil di bawah field.
+
+## Tambahan — Lampiran, persetujuan, dan tata tertib form pengajuan (3 Desember 2026)
+
+- Atas permintaan pengguna, Pengaturan umum › **Form pengajuan Lab CBT** berisi sakelar `bookings.require_attachment`
+  dan `bookings.require_rules_agreement` (bawaan aktif, sama dengan perilaku sebelumnya). Bila mati, isiannya disembunyikan
+  di form publik dan diabaikan server (aturan `exclude`); berkas yang tetap terkirim tidak disimpan.
+- Tata tertib umum disimpan sebagai daftar di `bookings.lab_rules` (disunting sebagai teks satu aturan per baris; nomor
+  atau bullet di awal baris dibuang). Isi bawaan: hadir & melapor ke petugas, komputer hanya untuk kegiatan, tidak
+  mengubah kabel/perangkat, laporkan kerusakan, dilarang makan/minum, jaga kebersihan.
+- Aturan khusus per lab disimpan di kolom baru `labs.usage_rules` (mis. CBT Center Perkamil: lepas sepatu/alas kaki),
+  tampil di kartu lab dan di kotak tata tertib saat lab dipilih. Data publik yang dikirim hanya teks aturan.

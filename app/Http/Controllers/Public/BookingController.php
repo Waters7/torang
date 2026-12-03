@@ -37,6 +37,11 @@ class BookingController extends Controller
                 'openTime' => $rules->openTime(),
                 'closeTime' => $rules->closeTime(),
             ],
+            'requirements' => [
+                'attachment' => $rules->requiresAttachment(),
+                'rulesAgreement' => $rules->requiresRulesAgreement(),
+            ],
+            'labRules' => $rules->labRules(),
             'turnstileSiteKey' => $turnstile->siteKey(),
             'selectedLabId' => $labs->first(fn (Lab $lab): bool => (string) $lab->id === $selected || $lab->code === $selected)?->id,
         ]);
@@ -44,7 +49,7 @@ class BookingController extends Controller
 
     public function store(StoreBookingRequest $request, SubmitPublicBooking $submit): RedirectResponse
     {
-        $booking = $submit->handle($request->bookingData(), $request->file('attachment'));
+        $booking = $submit->handle($request->bookingData(), $request->attachment());
 
         return redirect()->route('bookings.sent', $booking->code);
     }

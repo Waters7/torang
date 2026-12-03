@@ -4,7 +4,9 @@ namespace App\Http\Requests;
 
 use App\Enums\ActivityType;
 use App\Rules\Turnstile;
+use App\Services\Bookings\BookingRules;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 
 /**
@@ -44,8 +46,9 @@ class StoreBookingRequest extends FormRequest
             'participants_count' => ['required', 'integer', 'min:1', 'max:1000'],
             'extra_needs' => ['nullable', 'string', 'max:1000'],
             'lab_id' => ['required', 'integer', Rule::exists('labs', 'id')],
-            'attachment' => ['required', 'file', 'mimes:pdf', 'max:2048'],
-            'rules_accepted' => ['accepted'],
+            // Lampiran dan persetujuan tata tertib bisa dimatikan di Pengaturan umum; bila mati, isian diabaikan.
+            'attachment' => $this->bookingRules()->requiresAttachment() ? ['required', 'file', 'mimes:pdf', 'max:2048'] : ['exclude'],
+            'rules_accepted' => $this->bookingRules()->requiresRulesAgreement() ? ['accepted'] : ['exclude'],
             // Honeypot: field tersembunyi, manusia tidak mengisinya.
             'website' => ['prohibited'],
             'turnstile_token' => ['required', 'string', new Turnstile($this->ip())],
@@ -100,5 +103,16 @@ class StoreBookingRequest extends FormRequest
     public function bookingData(): array
     {
         return $this->safe()->except(['attachment', 'rules_accepted', 'website', 'turnstile_token']);
+    }
+
+    /** Surat permohonan yang diunggah; null bila lampiran tidak dipakai di Pengaturan umum. */
+    public function attachment(): ?UploadedFile
+    {
+        return $this->bookingRules()->requiresAttachment() ? $this->file('attachment') : null;
+    }
+
+    private function bookingRules(): BookingRules
+    {
+        return app(BookingRules::class);
     }
 }

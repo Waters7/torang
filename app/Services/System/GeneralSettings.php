@@ -4,6 +4,7 @@ namespace App\Services\System;
 
 use App\Enums\Permission;
 use App\Enums\Role;
+use App\Models\Lab;
 use App\Models\User;
 use App\Services\PublicSite\PublicStatus;
 use App\Services\SettingsService;
@@ -29,6 +30,8 @@ class GeneralSettings
         'close_time' => 'bookings.close_time',
         'approver_roles' => 'bookings.approver_roles',
         'show_sunday' => 'bookings.show_sunday',
+        'require_attachment' => 'bookings.require_attachment',
+        'require_rules_agreement' => 'bookings.require_rules_agreement',
         'service_days' => 'reminders.service_days',
         'rotation_days' => 'wifi.rotation_days',
         'refresh_seconds' => 'public.refresh_seconds',
@@ -55,6 +58,8 @@ class GeneralSettings
     public function formState(SettingsService $settings): array
     {
         $state = collect(self::KEYS)->map(fn (string $key): mixed => $settings->get($key))->all();
+        // Tata tertib disimpan sebagai daftar, disunting sebagai teks satu aturan per baris.
+        $state['lab_rules'] = implode("\n", (array) $settings->get('bookings.lab_rules'));
         $state['ola_response_hours'] = round((int) $settings->get('reports.ola.response_minutes') / 60, 2);
         $resolve = (array) $settings->get('reports.ola.resolve_minutes');
 
@@ -86,6 +91,9 @@ class GeneralSettings
             'approver_roles' => ['required', 'array', 'min:1'],
             'approver_roles.*' => [Rule::in(Role::values())],
             'show_sunday' => ['required', 'boolean'],
+            'require_attachment' => ['required', 'boolean'],
+            'require_rules_agreement' => ['required', 'boolean'],
+            'lab_rules' => ['nullable', 'string', 'max:5000'],
             'service_days' => ['required', 'array', 'min:1'],
             'service_days.*' => ['integer', 'between:0,365', 'distinct'],
             'rotation_days' => ['required', 'integer', 'between:1,730'],
@@ -101,6 +109,7 @@ class GeneralSettings
                 $field => ['required', 'numeric', 'between:0.25,2160'],
             ])->all(),
         ], [], [
+            'lab_rules' => 'tata tertib pemakaian Lab CBT',
             'sla_uptime_target' => 'target uptime SLA',
             'ola_response_hours' => 'target respons pertama',
             'ola_resolve_urgent_hours' => 'target selesai Mendesak',
@@ -118,6 +127,10 @@ class GeneralSettings
         foreach (['reminders.service_days', 'reports.cbt.operating_days'] as $key) {
             $values[$key] = array_map('intval', $values[$key]);
         }
+
+        $values['bookings.require_attachment'] = (bool) $data['require_attachment'];
+        $values['bookings.require_rules_agreement'] = (bool) $data['require_rules_agreement'];
+        $values['bookings.lab_rules'] = Lab::splitLines($data['lab_rules'] ?? null);
 
         // Target OLA diisi dalam jam, disimpan dalam menit.
         $values['reports.sla.uptime_target'] = (float) $data['sla_uptime_target'];

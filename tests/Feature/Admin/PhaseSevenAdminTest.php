@@ -97,6 +97,33 @@ it('menyimpan pengaturan dan menolak jam atau ambang tidak valid', function () {
     Livewire::test(GeneralSettings::class)->fillForm(['open_time' => '17:00', 'close_time' => '08:00', 'uptime_warning_percent' => 100])->call('save')->assertHasFormErrors(['close_time', 'uptime_warning_percent']);
 });
 
+it('menyimpan sakelar lampiran, persetujuan, dan tata tertib form pengajuan', function () {
+    $this->actingAs(userWithRole(Role::SuperAdmin));
+
+    Livewire::test(GeneralSettings::class)
+        ->assertFormSet(['require_attachment' => true, 'require_rules_agreement' => true])
+        ->fillForm([
+            'require_attachment' => false,
+            'require_rules_agreement' => false,
+            'lab_rules' => "1. Jaga kebersihan lab.\n\n- Laporkan kerusakan ke petugas jaga.",
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $settings = app(SettingsService::class);
+    expect($settings->get('bookings.require_attachment'))->toBeFalse()
+        ->and($settings->get('bookings.require_rules_agreement'))->toBeFalse()
+        ->and($settings->get('bookings.lab_rules'))->toBe(['Jaga kebersihan lab.', 'Laporkan kerusakan ke petugas jaga.']);
+
+    Livewire::test(GeneralSettings::class)->assertFormSet(['lab_rules' => "Jaga kebersihan lab.\nLaporkan kerusakan ke petugas jaga."]);
+});
+
+it('hanya pengelola pengaturan yang bisa mengubah form pengajuan', function () {
+    $this->actingAs(userWithRole(Role::ItStaff));
+
+    $this->get('/admin/pengaturan')->assertForbidden();
+});
+
 it('mengelola pengguna tanpa memuat hash dan menjaga admin sendiri', function () {
     $actor = userWithRole(Role::SuperAdmin);
     $this->actingAs($actor);

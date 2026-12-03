@@ -105,4 +105,26 @@ class BookingRules
     {
         return (string) $this->settings->get('bookings.close_time', '17:00');
     }
+
+    /** Form publik meminta surat permohonan (PDF)? Diatur di Pengaturan umum. */
+    public function requiresAttachment(): bool
+    {
+        return (bool) $this->settings->get('bookings.require_attachment', true);
+    }
+
+    /** Form publik mewajibkan centang persetujuan tata tertib? Diatur di Pengaturan umum. */
+    public function requiresRulesAgreement(): bool
+    {
+        return (bool) $this->settings->get('bookings.require_rules_agreement', true);
+    }
+
+    /**
+     * Tata tertib umum pemakaian Lab CBT; aturan khusus tiap lab ada di Lab::usageRules().
+     *
+     * @return list<string>
+     */
+    public function labRules(): array
+    {
+        return array_values(array_filter(array_map('trim', (array) $this->settings->get('bookings.lab_rules', []))));
+    }
 }

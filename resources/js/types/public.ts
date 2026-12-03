@@ -25,6 +25,14 @@ export interface PublicLab {
     readyPcs: number;
     status: { value: LabStatusValue; label: string };
     color: string;
+    /** Aturan khusus lab ini, mis. lepas sepatu sebelum masuk. */
+    rules: string[];
+}
+
+/** Isian form pengajuan yang bisa dimatikan di Pengaturan umum. */
+export interface BookingRequirements {
+    attachment: boolean;
+    rulesAgreement: boolean;
 }
 
 export type BookingStatusValue = 'pending' | 'approved' | 'rejected' | 'completed' | 'cancelled';

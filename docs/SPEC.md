@@ -40,7 +40,7 @@ peminjaman barang — sudah ditangani unit Barang Milik Negara (BMN). TORANG han
 ## 3. Modul A — Lab CBT Center
 
 ### 3.1 Data Lab
-Nama, alias (nama singkat untuk layar TV, opsional), kode, lokasi/gedung/lantai, kapasitas, penanggung jawab (user), warna kalender (hex),
+Nama, alias (nama singkat untuk layar TV, opsional), aturan khusus lab (satu per baris, opsional), kode, lokasi/gedung/lantai, kapasitas, penanggung jawab (user), warna kalender (hex),
 foto, status (`active` / `maintenance` / `inactive`), deskripsi.
 
 ### 3.2 Jumlah Perangkat per Lab (sederhana)
@@ -56,7 +56,8 @@ NIP/NIDN/NIM, email, no. WhatsApp, nama kegiatan, jenis kegiatan
 (`exam` Ujian, `ukom_tryout` Try Out UKOM, `training` Pelatihan, `practicum` Praktikum,
 `recruitment` Tes seleksi/rekrutmen, `maintenance` Maintenance — khusus admin, `other` Lainnya),
 tanggal, jam mulai, jam selesai, jumlah peserta, kebutuhan tambahan, lampiran surat (PDF ≤ 2 MB),
-persetujuan tata tertib.
+persetujuan tata tertib. Lampiran dan persetujuan tata tertib bisa dimatikan di Pengaturan umum; form menampilkan
+tata tertib umum (Pengaturan umum) ditambah aturan khusus lab yang dipilih (tambahan; lihat DECISIONS.md).
 
 **Validasi:**
 - Tidak bentrok dengan booking `pending`/`approved` lain di lab yang sama
@@ -570,7 +571,8 @@ dan komponen Blade `<x-torang-mark />` (panel Filament & PDF):
 
 ## 13. Pengaturan (Menu "Pengaturan")
 Identitas (nama instansi, nama & NIP Kepala Unit, kontak helpdesk, jam layanan) ·
-Booking (H-minimal, jam operasional, role approver, hari tampil Minggu) ·
+Booking (H-minimal, jam operasional, role approver, hari tampil Minggu, wajib lampiran, wajib persetujuan
+tata tertib, isi tata tertib) ·
 Monitoring (lihat §5.2) · Notifikasi (channel aktif, chat ID grup Telegram, gateway WhatsApp:
 URL + token, cooldown) · Pengingat (daftar hari sebelum jatuh tempo) ·
 WiFi (siklus ganti password default) · Publik (interval refresh, tampilkan bar riwayat).

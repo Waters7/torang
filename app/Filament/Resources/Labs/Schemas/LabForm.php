@@ -76,6 +76,13 @@ class LabForm
                         Textarea::make('description')
                             ->label('Deskripsi')
                             ->columnSpanFull(),
+                        Textarea::make('usage_rules')
+                            ->label('Aturan khusus lab')
+                            ->placeholder('Lepas sepatu atau alas kaki sebelum masuk ruang lab.')
+                            ->helperText('Satu aturan per baris. Tampil di form pengajuan bersama tata tertib umum (Sistem › Pengaturan).')
+                            ->rows(3)
+                            ->maxLength(2000)
+                            ->columnSpanFull(),
                     ]),
                 Section::make('Jumlah perangkat')
                     ->description('Cukup jumlah dan kondisi per jenis; inventaris detail dikelola unit BMN.')
